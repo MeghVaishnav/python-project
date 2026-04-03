@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3">
+                <i class="bi bi-people-fill me-2"></i>Student Dashboard
+            </h1>
+            <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+                <i class="bi bi-person-plus-fill me-1"></i>Add New Student
+            </a>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search students by name, email, or course...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="courseFilter" class="form-select">
+                    <option value="">All Courses</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Business">Business</option>
+                    <option value="Medicine">Medicine</option>
+                    <option value="Arts">Arts</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-sort-down"></i>
+                    </span>
+                    <select id="sortBy" class="form-select">
+                        <option value="name">Sort by Name</option>
+                        <option value="email">Sort by Email</option>
+                        <option value="course">Sort by Course</option>
+                        <option value="age">Sort by Age</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Table -->
+        {% if students %}
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="studentsTable">
+                            <thead class="table-primary">
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Course</th>
+                                    <th>Phone</th>
+                                    <th>Age</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for student in students %}
+                                    <tr>
+                                        <td>
+                                            <i class="bi bi-person-circle me-2"></i>
+                                            <strong>{{ student.name }}</strong>
+                                        </td>
+                                        <td>
+                                            <a href="mailto:{{ student.email }}" class="text-decoration-none">
+                                                <i class="bi bi-envelope me-1"></i>{{ student.email }}
+                                            </a>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info">{{ student.course }}</span>
+                                        </td>
+                                        <td>
+                                            <a href="tel:{{ student.phone }}" class="text-decoration-none">
+                                                <i class="bi bi-telephone me-1"></i>{{ student.phone }}
+                                            </a>
+                                        </td>
+                                        <td>{{ student.age }} years</td>
+                                        <td>
+                                            <div class="btn-group" role="group">
+                                                <a href="{{ url_for('view_student', student_id=student._id) }}" 
+                                                   class="btn btn-sm btn-outline-info" title="View">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <a href="{{ url_for('edit_student', student_id=student._id) }}" 
+                                                   class="btn btn-sm btn-outline-warning" title="Edit">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+                                                <form method="POST" action="{{ url_for('delete_student', student_id=student._id) }}" 
+                                                      class="d-inline" onsubmit="return confirm('Are you sure you want to delete this student?')">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mt-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">Total Students</h6>
+                                    <h3 class="mb-0">{{ students|length }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-people-fill fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">Avg Age</h6>
+                                    <h3 class="mb-0">{{ "%.1f"|format(students|sum(attribute='age') / students|length) }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-graph-up fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">Courses</h6>
+                                    <h3 class="mb-0">{{ students|map(attribute='course')|unique|list|length }}</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-book-fill fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-title">New Today</h6>
+                                    <h3 class="mb-0">0</h3>
+                                </div>
+                                <div class="align-self-center">
+                                    <i class="bi bi-person-plus-fill fs-1"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox fs-1 text-muted"></i>
+                <h4 class="mt-3 text-muted">No Students Found</h4>
+                <p class="text-muted">Start by adding your first student to the system.</p>
+                <a href="{{ url_for('add_student') }}" class="btn btn-primary">
+                    <i class="bi bi-person-plus-fill me-1"></i>Add First Student
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
